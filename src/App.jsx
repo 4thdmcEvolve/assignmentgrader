@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { GRADE_MARK, SCORE_RULES, studentRules, finishResult } from "./grading.js";
 
 const NAVY = "#1B3A6B";
 const GOLD = "#C9A84C";
@@ -160,17 +161,14 @@ CRITICAL FORMATTING RULES:
 - Use simple dashes (-) for list items if needed.
 - Write in clean, professional format that can be copied directly.
 
-POINTS CALCULATION:
-- Look at the rubric to find the TOTAL POINTS POSSIBLE for this assignment.
-- If the rubric specifies points (e.g., "25 points total" or categories that add up), use that number.
-- Calculate points earned based on the percentage grade.
-- Format as: Letter Grade | Percentage | Points Earned/Total Points (e.g., B+ | 87% | 43.5/50)
-- If no point total is specified in the rubric, just show: Letter Grade | Percentage
+${SCORE_RULES}
+
+${studentRules(studentName.trim())}
 
 Subject: ${subject || "General"}
 Grade Level: ${grade || "Not specified"}
 Assignment Type: ${assignmentType || "Assignment"}
-Student: ${studentName || "Student"}
+Student: ${studentName.trim() || "Name not given"}
 ${rubricSection}
 ${lessonSection}
 
@@ -180,19 +178,19 @@ Student Work:
     const instructions = {
       grade: `${base}
 
-Grade this work and respond with ONLY:
-- Letter grade (A, B, C, D, or F with +/- if appropriate)
-- Percentage score
-- Points earned out of total (if rubric specifies total points)
-- One sentence explaining the grade
+Grade this work. After the scoring block, respond with ONLY:
+
+Grade: ${GRADE_MARK}
+
+One sentence explaining the grade.
 
 Be concise. No markdown formatting.`,
 
       quick: `${base}
 
-Grade this work and provide:
+Grade this work. After the scoring block, provide:
 
-Grade: Letter grade, percentage, and points if rubric specifies total (e.g., B+ | 87% | 43.5/50)
+Grade: ${GRADE_MARK}
 
 Report Card Comment: One professional 2-sentence comment suitable for parents.
 
@@ -200,10 +198,10 @@ Be brief and specific. No markdown formatting.`,
 
       strengths: `${base}
 
-Grade this work and provide:
+Grade this work. After the scoring block, provide:
 
 Grade for ${studentName || "Student"}:
-Grade: Letter grade | Percentage | Points earned/total if rubric specifies (e.g., B+ | 87% | 43.5/50)
+Grade: ${GRADE_MARK}
 
 Strengths:
 1. [First specific strength]
@@ -217,10 +215,10 @@ Keep each point to one sentence. Be direct. No markdown formatting.`,
 
       full: `${base}
 
-Grade this work and provide:
+Grade this work. After the scoring block, provide:
 
 Grade for ${studentName || "Student"}:
-Grade: Letter grade | Percentage | Points earned/total if rubric specifies (e.g., B+ | 87% | 43.5/50)
+Grade: ${GRADE_MARK}
 
 Overall: 2-sentence summary of the work quality.
 
@@ -254,7 +252,7 @@ Be specific and reference the actual work. No markdown formatting.`,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           model: "claude-haiku-4-5-20251001",
-          max_tokens: 800,
+          max_tokens: 1200,
           messages: [{ role: "user", content: buildPrompt() }],
           toolkitPassword: unlockedPw
         })
@@ -270,7 +268,9 @@ Be specific and reference the actual work. No markdown formatting.`,
       if (json.error) { setError("Error: " + json.error.message); return; }
       const text = (json.content || []).filter(b => b.type === "text").map(b => b.text).join("");
       if (!text) { setError("Nothing returned. Try again."); return; }
-      setResult(text);
+      const finished = finishResult(text, studentWork);
+      if (!finished) { setError("The score didn't come back in a form the tool could check. Please try again."); return; }
+      setResult(finished);
     } catch (e) {
       setError("Request failed: " + e.message);
     } finally {
