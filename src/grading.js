@@ -9,12 +9,13 @@ const letterFor = (pct) => (SCALE.find(([min]) => pct >= min) || [0, "F"])[1];
 const tidy = (n) => String(Math.round(n * 100) / 100);
 
 export const SCORE_RULES = `SCORING (do this first):
-- Start your reply with a scoring block in exactly this format, then a blank line, then the feedback:
+- Start your reply with a scoring block in exactly this format, then a blank line, then ONLY the sections requested at the end of this message:
 SCORES
 category name | points earned | points possible
 LETTER: none
 END SCORES
 - Write one line for EVERY category in the rubric, using that category's own point value. Never add categories together, never leave one out, and never add a line for the total.
+- Score only against the rubric, the same way no matter which sections are requested. Full points in a category means nothing the rubric asks for is missing. Take points off for each specific problem you find.
 - For extra credit, write 0 as the points possible.
 - If the rubric gives only one overall point value, write a single line: Overall | points earned | points possible
 - If there is no rubric, or it has no point values, write a single line: Percent | your percentage | 100
