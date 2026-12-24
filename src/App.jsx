@@ -188,7 +188,7 @@ Be concise. No markdown formatting.`,
 
       quick: `${base}
 
-Grade this work. After the scoring block, provide:
+Grade this work. After the scoring block, respond with ONLY these two lines and no other sections:
 
 Grade: ${GRADE_MARK}
 
