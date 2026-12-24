@@ -61,6 +61,15 @@ export function finishResult(text, studentWork = "") {
   if (!body) return null;
   body = body.includes(GRADE_MARK) ? body.split(GRADE_MARK).join(grade) : `Grade: ${grade}\n\n${body}`;
 
+  // Show the points behind the grade, so the teacher can see and question each category.
+  if (rows.length > 1) {
+    const points = rows.map((r) => `- ${r.name.replace(/^[-•\s]+/, "")}: ${r.possible ? `${tidy(r.earned)}/${tidy(r.possible)}` : `+${tidy(r.earned)}`}`);
+    const lines = body.split("\n");
+    const at = lines.findIndex((l) => l.includes(grade));
+    const after = lines.slice(at + 1).join("\n").replace(/^\s*\n/, "");
+    body = [...lines.slice(0, at + 1), "", "Points by category:", ...points, "", after].join("\n");
+  }
+
   // Safety net in case the AI still guesses.
   if (!/\byour (son|daughter)\b/i.test(studentWork)) {
     body = body.replace(/\b(y)our (son|daughter)\b/gi, (m, y) => `${y}our student`);
