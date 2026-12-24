@@ -251,8 +251,10 @@ Be specific and reference the actual work. No markdown formatting.`,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "claude-haiku-4-5-20251001",
-          max_tokens: 1200,
+          model: "claude-haiku-5-5",
+          max_tokens: 8000, // includes the model's own thinking, so keep this high
+          thinking: { type: "adaptive" },
+          output_config: { effort: "medium" },
           messages: [{ role: "user", content: buildPrompt() }],
           toolkitPassword: unlockedPw
         })
